@@ -111,24 +111,21 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FaArrowRightLong } from "react-icons/fa6";
 
-// Move the interface to a separate types file
 interface TeamMember {
   id: number;
-  memberName: string;
-  memberRole: string;
-  memberImage: { url: string };
-  order: number; // Added order field
+  name: string;
+  role: string;
+  image: { url: string };
+  order: number;
 }
 
-// Add revalidation configuration
-export const revalidate = 3600; // Revalidate every hour
+export const revalidate = 3600;
 const baseUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
-
 
 async function getTeamMembers(): Promise<TeamMember[]> {
   try {
-    const res = await fetch(`${baseUrl}/api/members/?populate=*`, {
-      next: { revalidate: 3600 }, // Better way to handle caching
+    const res = await fetch(`${baseUrl}/api/employees?populate=*`, {
+      next: { revalidate: 3600 },
     });
 
     if (!res.ok) {
@@ -137,8 +134,6 @@ async function getTeamMembers(): Promise<TeamMember[]> {
 
     const data = await res.json();
     const members = data?.data || [];
-    
-    // Sort by order field
     return members.sort((a: TeamMember, b: TeamMember) => a.order - b.order);
   } catch (error) {
     console.error("Failed to fetch team members:", error);
@@ -165,90 +160,90 @@ export default async function TeamPage() {
             <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
               {teamMembers.length > 0
                 ? teamMembers.map((member) => (
-                    <div key={member.id} className="flex flex-col items-center">
-                      <Image
+                  <div key={member.id} className="flex flex-col items-center">
+                    <Image
+                      className="w-96 h-72 rounded-[32px] object-cover"
+                      src={
+                        `${baseUrl}${member.image.url}` ||
+                        `./Team/default-profile.png`
+                      }
+                      alt={member.name}
+                      width={0}
+                      height={0}
+                      layout="responsive"
+                    />
+                    <h3 className="mt-4 text-2xl font-normal font-hedvig-serif">
+                      {member.name}
+                    </h3>
+                    <p className="text-base font-medium bg-gradient-to-r from-[#FD169C] via-[#FE497A] to-[#FE7B59] bg-clip-text text-transparent">
+                      {member.role}
+                    </p>
+                  </div>
+                ))
+                : // Fallback to static data if API returns empty
+                [
+                  {
+                    id: 1,
+                    name: "Saleeq",
+                    role: "Director of everything",
+                    image: { url: "./Team/saleeq-statue.png" },
+                    order: 1,
+                  },
+                  {
+                    id: 2,
+                    name: "Shaheed",
+                    role: "Angel Richie",
+                    image: { url: "./Team/shaheed-statue.png" },
+                    order: 2,
+                  },
+                  {
+                    id: 3,
+                    name: "Rishad",
+                    role: "Tech Mavrerick",
+                    image: { url: "./Team/rishad-statue.png" },
+                    order: 3,
+                  },
+                  {
+                    id: 4,
+                    name: "Sana",
+                    role: "Design and Culture Curator",
+                    image: { url: "./Team/sana-statue.png" },
+                    order: 4,
+                  },
+                  {
+                    id: 5,
+                    name: "Dilshad",
+                    role: "Cool Dev",
+                    image: { url: "./Team/dilshad-statue.png" },
+                    order: 5,
+                  },
+                  {
+                    id: 6,
+                    name: "Nabeel",
+                    role: "Design and Culture Curator",
+                    image: { url: "./Team/nabeel-statue.png" },
+                    order: 6,
+                  },
+                ]
+                  .sort((a, b) => a.order - b.order) // Sort static data by order too
+                  .map((staticMember) => (
+                    <div
+                      key={staticMember.id}
+                      className="flex flex-col items-center"
+                    >
+                      <img
                         className="w-96 h-72 rounded-[32px] object-cover"
-                        src={
-                          `${baseUrl}${member.memberImage.url}` ||
-                          `./Team/default-profile.png`
-                        }
-                        alt={member.memberName}
-                        width={0}
-                        height={0}
-                        layout="responsive"
+                        src={staticMember.image.url}
+                        alt={staticMember.name}
                       />
                       <h3 className="mt-4 text-2xl font-normal font-hedvig-serif">
-                        {member.memberName}
+                        {staticMember.name}
                       </h3>
                       <p className="text-base font-medium bg-gradient-to-r from-[#FD169C] via-[#FE497A] to-[#FE7B59] bg-clip-text text-transparent">
-                        {member.memberRole}
+                        {staticMember.role}
                       </p>
                     </div>
-                  ))
-                : // Fallback to static data if API returns empty
-                  [
-                    {
-                      id: 1,
-                      name: "Saleeq",
-                      role: "Director of everything",
-                      image: { url: "./Team/saleeq-statue.png" },
-                      order: 1,
-                    },
-                    {
-                      id: 2,
-                      name: "Shaheed",
-                      role: "Angel Richie",
-                      image: { url: "./Team/shaheed-statue.png" },
-                      order: 2,
-                    },
-                    {
-                      id: 3,
-                      name: "Rishad",
-                      role: "Tech Mavrerick",
-                      image: { url: "./Team/rishad-statue.png" },
-                      order: 3,
-                    },
-                    {
-                      id: 4,
-                      name: "Sana",
-                      role: "Design and Culture Curator",
-                      image: { url: "./Team/sana-statue.png" },
-                      order: 4,
-                    },
-                    {
-                      id: 5,
-                      name: "Dilshad",
-                      role: "Cool Dev",
-                      image: { url: "./Team/dilshad-statue.png" },
-                      order: 5,
-                    },
-                    {
-                      id: 6,
-                      name: "Nabeel",
-                      role: "Design and Culture Curator",
-                      image: { url: "./Team/nabeel-statue.png" },
-                      order: 6,
-                    },
-                  ]
-                    .sort((a, b) => a.order - b.order) // Sort static data by order too
-                    .map((staticMember) => (
-                      <div
-                        key={staticMember.id}
-                        className="flex flex-col items-center"
-                      >
-                        <img
-                          className="w-96 h-72 rounded-[32px] object-cover"
-                          src={staticMember.image.url}
-                          alt={staticMember.name}
-                        />
-                        <h3 className="mt-4 text-2xl font-normal font-hedvig-serif">
-                          {staticMember.name}
-                        </h3>
-                        <p className="text-base font-medium bg-gradient-to-r from-[#FD169C] via-[#FE497A] to-[#FE7B59] bg-clip-text text-transparent">
-                          {staticMember.role}
-                        </p>
-                      </div>
-                    ))}
+                  ))}
             </div>
           </Suspense>
         </div>
