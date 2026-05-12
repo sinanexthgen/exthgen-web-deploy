@@ -10,13 +10,13 @@ import WhatWeOfferLogos from "./AppComponents/WhatWeOfferLogos";
 export default function Home() {
   return (
     <div className='min-h-screen w-full'>
-      <WaterDropWave />    
-      <WhatweOffer  />  
+      <WaterDropWave />
+      <WhatweOffer />
       <WhatWeOfferLogos />
-      <ProjectList />
+      {/* <ProjectList /> */}
       <TestimonialSection />
       <InnovationSection />
-      <BuyMeACoffee url="./footer-vid.mp4"/>
+      <BuyMeACoffee url="./footer-vid.mp4" />
     </div>
   );
 }

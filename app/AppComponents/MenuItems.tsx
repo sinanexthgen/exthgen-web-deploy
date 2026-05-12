@@ -6,13 +6,13 @@
 
 // function MenuItems() {
 //   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  
+
 
 //   useEffect(() => {
 //     if (isMenuOpen) {
 //       const originalStyle = window.getComputedStyle(document.body).overflow;
 //       document.body.style.overflow = "hidden";
-      
+
 //       return () => {
 //         document.body.style.overflow = originalStyle;
 //       };
@@ -172,7 +172,7 @@ function MenuItems() {
     { title: "About", link: "/About" },
     { title: "Careers", link: "/Careers" },
     { title: "Services", link: "/Services" },
-    { title: "Portfolio", link: "/Portfolio" },
+    // { title: "Portfolio", link: "/Portfolio" },
     { title: "Blogs", link: "/Blogs" },
     { title: "Contact", link: "/GetInTouch" },
   ];

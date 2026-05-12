@@ -1,76 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-
-interface Blog {
-  id: number;
-  blogTitle: string;
-  blogDescription: string;
-  Author: string;
-  blogContent: any;
-  createdAt: string;
-  blogCoverImage: { url: string };
-}
-
-// Add revalidation configuration
-export const revalidate = 3600; 
-const baseUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
-
-
-async function getBlogs(): Promise<Blog[]> {
-  try {
-    const res = await fetch(
-      `${baseUrl}/api/articles/?populate=*`,
-      {
-        next: { revalidate: 3600 }, 
-      }
-    );
-
-    if (!res.ok) {
-      throw new Error("Failed to fetch blogs");
-    }
-
-    const data = await res.json();
-    return (data?.data || []).map((article: any) => ({
-      id: article.id,
-      blogTitle: article.title,
-      blogDescription: article.description,
-      Author: article.author?.name || "Admin",
-      blogContent: article.blocks,
-      createdAt: article.createdAt,
-      blogCoverImage: article.cover
-    }));
-  } catch (error) {
-    console.error("Failed to fetch blogs:", error);
-    return [];
-  }
-}
+import { staticBlogs } from "../data/blogs";
 
 export default function RelatedBlogs() {
   const router = useRouter();
-  const [blogs, setBlogs] = useState<Blog[]>([]);
-  
-  // Function to handle blog click
+
   const handleBlogClick = (blogId: number) => {
-    // Navigate to the blog detail page
     router.push(`/blogs-details/${blogId}`);
-    
-    // Smooth scroll to top
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  
-  // Use React's useEffect to fetch blogs on the client side
-  useEffect(() => {
-    const fetchBlogs = async () => {
-      const blogsData = await getBlogs();
-      setBlogs(blogsData);
-    };
-    
-    fetchBlogs();
-  }, []);
 
   return (
     <div className="container mx-auto py-16">
@@ -78,7 +16,7 @@ export default function RelatedBlogs() {
         Related blogs
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-4 md:px-8">
-        {blogs.slice(0, 3).map((card: Blog, index: number) => (
+        {staticBlogs.map((card, index) => (
           <div
             key={index}
             className="flex flex-col rounded-[30px] overflow-hidden bg-white shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer"
@@ -86,8 +24,8 @@ export default function RelatedBlogs() {
           >
             <div className="h-64 overflow-hidden">
               <img
-                src={`${baseUrl}${card?.blogCoverImage?.url}`}
-                alt={`Blog ${index + 1}`}
+                src={card.blogCoverImage.url}
+                alt={card.blogTitle}
                 className="w-full h-full object-cover"
               />
             </div>
