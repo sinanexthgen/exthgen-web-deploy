@@ -60,7 +60,7 @@ export async function generateStaticParams() {
   try {
     // Fetch all blogs to get their IDs
     const res = await fetch(
-      `${baseUrl}/api/blogs/?populate=*`,
+      `${baseUrl}/api/articles/?populate=*`,
       {
         next: { revalidate: 3600 },
       }
@@ -92,7 +92,7 @@ export const revalidate = 3600;
 async function getBlogDetail(id?: string): Promise<Blog | null> {
   try {
     const res = await fetch(
-      `${baseUrl}/api/blogs/?populate=*`,
+      `${baseUrl}/api/articles/?populate=*`,
       {
         next: { revalidate: 3600 },
       }
@@ -102,7 +102,18 @@ async function getBlogDetail(id?: string): Promise<Blog | null> {
     }
 
     const data = await res.json();
-    return data?.data.filter((e: any) => e.id == id)[0] || null;
+    const article = data?.data.filter((e: any) => e.id == id)[0];
+    if (!article) return null;
+    
+    return {
+      id: article.id,
+      blogTitle: article.title,
+      blogDescription: article.description,
+      Author: article.author?.name || "Admin",
+      createdAt: article.createdAt,
+      blogContent: article.blocks,
+      blogCoverImage: article.cover
+    };
   } catch (error) {
     console.error("Failed to fetch blog:", error);
     return null;

@@ -20,7 +20,7 @@ const baseUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
 async function getBlogs(): Promise<Blog[]> {
   try {
     const res = await fetch(
-      `${baseUrl}/api/blogs/?populate=*`,
+      `${baseUrl}/api/articles/?populate=*`,
       {
         next: { revalidate: 3600 }, 
       }
@@ -31,7 +31,15 @@ async function getBlogs(): Promise<Blog[]> {
     }
 
     const data = await res.json();
-    return data?.data || [];
+    return (data?.data || []).map((article: any) => ({
+      id: article.id,
+      blogTitle: article.title,
+      blogDescription: article.description,
+      Author: article.author?.name || "Admin",
+      blogContent: article.blocks,
+      createdAt: article.createdAt,
+      blogCoverImage: article.cover
+    }));
   } catch (error) {
     console.error("Failed to fetch blogs:", error);
     return [];
