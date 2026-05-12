@@ -35,18 +35,22 @@ export async function generateStaticParams() {
     );
 
     if (!res.ok) {
-      throw new Error("Failed to fetch portfolios for static params");
+      console.warn("Failed to fetch portfolios for static params (endpoint might be missing)");
+      return [{ id: "1" }];
     }
     const data = await res.json();
     const portfolios = data?.data || [];
 
+    if (portfolios.length === 0) {
+      return [{ id: "1" }];
+    }
     // Return an array of objects with the 'id' property
     return portfolios.map((portfolio: any) => ({
       id: portfolio.id.toString(), // Make sure ID is a string
     }));
   } catch (error) {
     console.error("Failed to generate static params:", error);
-    return []; // Return empty array as fallback
+    return [{ id: "1" }]; // Return dummy array as fallback
   }
 }
 

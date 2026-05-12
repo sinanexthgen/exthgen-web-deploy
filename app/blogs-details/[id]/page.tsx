@@ -67,19 +67,23 @@ export async function generateStaticParams() {
     );
 
     if (!res.ok) {
-      throw new Error("Failed to fetch blogs for static params");
+      console.warn("Failed to fetch blogs for static params (endpoint might be missing)");
+      return [{ id: "1" }];
     }
 
     const data = await res.json();
     const blogs = data?.data || [];
 
+    if (blogs.length === 0) {
+      return [{ id: "1" }];
+    }
     // Return an array of objects with the 'id' property
     return blogs.map((blog: any) => ({
       id: blog.id.toString(), // Make sure ID is a string
     }));
   } catch (error) {
     console.error("Failed to generate static params:", error);
-    return []; // Return empty array as fallback
+    return [{ id: "1" }]; // Return dummy array as fallback
   }
 }
 
