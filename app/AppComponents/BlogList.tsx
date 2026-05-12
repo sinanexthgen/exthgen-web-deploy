@@ -1,14 +1,11 @@
 "use client";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
-import BlogCard from "./BlogCard"; // We'll create this component
+import BlogCard from "./BlogCard";
 
 interface Blog {
   id: number;
   blogTitle: string;
   blogDescription: string;
   Author: string;
-  blogContent: any;
   createdAt: string;
   blogCoverImage: { url: string };
 }
